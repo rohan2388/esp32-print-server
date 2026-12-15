@@ -11,6 +11,16 @@ config PS_HOSTNAME
 config PS_BUFFER_KB
     int "Job buffer size in PSRAM (KB)"
     default 512
+config PS_LED_GPIO
+    int "Status RGB LED (WS2812) GPIO, -1 to disable"
+    default 48
+config PS_LED_IDLE_OFF_S
+    int "Turn the status LED off after this many idle seconds (0 = never)"
+    default 300
+    help
+        Only steady "fine" states (green, amber) go dark. Blinking problem states
+        (no Wi-Fi, printer error) always stay visible. Any job, printer plug/unplug,
+        Wi-Fi change, error or /led command wakes it.
 config PS_FAKE_1284_ID
     string "TEST ONLY: announce this IEEE 1284 ID when no printer is attached"
     default ""

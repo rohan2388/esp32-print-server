@@ -11,6 +11,7 @@
 #include "usb_printer.h"
 #include "print_server.h"
 #include "ieee1284.h"
+#include "status_led.h"
 
 void status_http_start(void);
 
@@ -26,6 +27,7 @@ static void wifi_evt(void *arg, esp_event_base_t base, int32_t id, void *data)
         wifi_event_sta_disconnected_t *d = data;
         ESP_LOGW(TAG, "wifi disconnected (reason %d), retrying", d->reason);
         xEventGroupClearBits(s_ev, GOT_IP);
+        status_led_set(LED_WIFI_WAIT);
         vTaskDelay(pdMS_TO_TICKS(1000));
         esp_wifi_connect();
     } else if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
@@ -33,6 +35,7 @@ static void wifi_evt(void *arg, esp_event_base_t base, int32_t id, void *data)
         ESP_LOGI(TAG, "IP " IPSTR "  ->  http://" IPSTR "/  socket://" IPSTR ":9100",
                  IP2STR(&e->ip_info.ip), IP2STR(&e->ip_info.ip), IP2STR(&e->ip_info.ip));
         xEventGroupSetBits(s_ev, GOT_IP);
+        status_led_set(LED_READY_NO_PRN);   // LED task refines this from printer/job state
     }
 }
 
@@ -126,7 +129,9 @@ void app_main(void)
         nvs_flash_erase();
         nvs_flash_init();
     }
+    status_led_start();
     usb_printer_start();
+    status_led_set(LED_WIFI_WAIT);
     wifi_start();
     mdns_start();
     status_http_start();

@@ -25,8 +25,10 @@ only carries those bytes. Any printer with a working driver on the PC can be use
 | Printer tested | Canon PIXMA G2730 (USB-only multifunction inkjet) |
 
 **VBUS power:** in host mode the board must supply 5 V on the USB connector. Many printers
-don't connect over USB until they detect VBUS. On ESP32-S3-DevKitC-style boards, bridge the
-**USB-OTG** solder pad/jumper (or power the board from the 5 V pin) so VBUS is live.
+don't connect over USB until they detect VBUS. On this board (a YD-ESP32-S3 / DevKitC-1 clone),
+bridge the **"IN-OUT"** solder pad (left of the RGB LED, near the USB-C ports) so the 5 V reaches
+the native USB port's VBUS. Only do this when the board is powered from the UART port or the 5 V pin,
+not from two sources fighting each other.
 
 > Once the firmware is running, the native USB port is a host. It no longer appears on the
 > PC as `/dev/ttyACM0`. Always flash and read logs through the UART port.
@@ -45,9 +47,10 @@ main/
   usb_printer.c/.h        USB Printer Class host driver (enumerate, claim, bulk I/O,
                           GET_DEVICE_ID, GET_PORT_STATUS, hot-plug)
   print_server.c/.h       tcp/9100 raw server, job stats, CRC-32 per job
-  status_http.c           GET / (status page) and GET /status (JSON)
+  status_http.c           GET / (status page), GET /status (JSON), GET /led (set LED colour)
+  status_led.c/.h         WS2812 status LED on GPIO48 (self-test, Wi-Fi/printer/job states)
   Kconfig.projbuild       Settings: SSID, password, hostname
-  idf_component.yml       Depends on espressif/mdns
+  idf_component.yml       Depends on espressif/mdns and espressif/led_strip
 tools/
   test_server.py          Integration tests (data integrity, throughput, concurrency)
   browse_mdns.py          Shows how the server appears on the network (needs `pip install zeroconf`)
@@ -183,6 +186,41 @@ How each OS uses it:
 `CONFIG_PS_FAKE_1284_ID` (menuconfig → *Print server*, **test only**) announces a made-up
 Device ID while no printer is attached, so discovery can be tested without one. Leave it empty in
 normal builds.
+
+### Status LED
+The board's large **WS2812 RGB LED** (marked "RGB", on **GPIO48**, set by `CONFIG_PS_LED_GPIO`,
+`-1` turns it off) shows what the server is doing:
+
+Rule of thumb: **steady = fine, blinking = look at it.** Kept dim on purpose.
+
+| LED | Meaning |
+|---|---|
+| Red → green → blue (once) | Power-on self-test |
+| Dim white | Booting |
+| Yellow blink (0.5 s on/off) | No Wi-Fi: connecting, or the connection was lost |
+| **Amber, steady** | Online but **no printer** attached, so it can't print |
+| **Green, steady** | All good: online, printer ready |
+| Slow green pulse (2 s) | Print job being transferred |
+| One short white flash | A job finished (shown even with no printer, so you can see a job arrived) |
+| Red fast blink | Printer reports an error or paper empty. Checked every 3 s; **overrides everything** |
+
+**Idle-off:** after **5 minutes** with nothing happening, the steady states (green, amber) turn
+the LED off. Problem states (yellow blink for no Wi-Fi, red blink for a printer error) never turn
+off. It lights up again on any print job, printer plug/unplug, Wi-Fi change, error, or `/led` command.
+Set the time with `CONFIG_PS_LED_IDLE_OFF_S` (0 = always on). `/status` reports what the LED is
+showing, e.g. `"led":"off (idle)"`, so you can check it remotely.
+
+The three tiny LEDs next to it are power, TX and RX, wired in hardware. Firmware can't control them.
+
+Set the colour remotely (for testing or identifying the board):
+
+```bash
+curl "http://printserver.local/led?r=120&g=0&b=120&s=20"   # purple for 20 s (r/g/b 0-255, s up to 3600)
+curl "http://printserver.local/led"                        # back to automatic status
+```
+
+If the big LED never lights, the board's **"RGB" solder pad** (just right of the LED) may need
+bridging. On some batches the LED isn't connected until it is.
 
 ### Status page
 `http://printserver.local/` shows a live status page. `/status` returns JSON:

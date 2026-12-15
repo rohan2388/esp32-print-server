@@ -24,6 +24,7 @@ static SemaphoreHandle_t s_stats_lock;
 
 void print_server_get_stats(print_stats_t *out)
 {
+    if (!s_stats_lock) { memset(out, 0, sizeof(*out)); return; }   // not started yet
     xSemaphoreTake(s_stats_lock, portMAX_DELAY);
     *out = s_stats;
     xSemaphoreGive(s_stats_lock);

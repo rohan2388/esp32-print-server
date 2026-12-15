@@ -262,6 +262,7 @@ size_t usb_printer_read_back(uint8_t *buf, size_t len)
 
 void usb_printer_get_info(usb_printer_info_t *out)
 {
+    if (!s_lock) { memset(out, 0, sizeof(*out)); return; }   // not started yet
     xSemaphoreTake(s_lock, portMAX_DELAY);
     *out = s_info;
     out->connected = s_connected && !s_gone;
