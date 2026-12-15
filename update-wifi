@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# Change the print server's Wi-Fi network over USB, without rebuilding the firmware.
+#
+#   ./update-wifi "MySSID" "MyPassword"      set network (password "" = open network)
+#   ./update-wifi --clear                    forget it; use the network built into the firmware
+#   ./update-wifi ... --port /dev/ttyUSB1    use another serial port (default /dev/ttyUSB0)
+#
+# Connect the board's UART port (FTDI, /dev/ttyUSB0) to this PC first.
+# It rewrites the board's settings flash (NVS, 0x9000) and reboots the board.
+set -euo pipefail
+cd "$(dirname "$0")"
+
+# Use ESP-IDF's Python if it is installed (it has esptool + nvs generator), else system python3.
+PY=python3
+for p in "$HOME"/.espressif/python_env/idf*_env/bin/python; do [ -x "$p" ] && PY="$p"; done
+exec "$PY" - "$@" <<'PYEOF'
+import argparse, csv, os, subprocess, sys, tempfile, time
+
+NVS_OFFSET, NVS_SIZE = 0x9000, 0x6000      # must match the partition table (see README)
+
+ap = argparse.ArgumentParser(prog="update-wifi", description="Set the print server's Wi-Fi network.")
+ap.add_argument("ssid", nargs="?")
+ap.add_argument("password", nargs="?")
+ap.add_argument("--clear", action="store_true", help="forget saved network, use the firmware's built-in one")
+ap.add_argument("--port", default="/dev/ttyUSB0")
+ap.add_argument("--no-wait", action="store_true", help="don't wait for the board to report its IP")
+a = ap.parse_args()
+
+if a.clear:
+    if a.ssid: ap.error("--clear takes no SSID/password")
+else:
+    if a.ssid is None or a.password is None:
+        ap.error('give SSID and password, e.g.  ./update-wifi "MyWiFi" "secret"   (use "" for an open network)')
+    if not 1 <= len(a.ssid.encode()) <= 32: sys.exit("error: SSID must be 1-32 bytes")
+    pl = len(a.password.encode())
+    if pl and not 8 <= pl <= 63: sys.exit("error: WPA password must be 8-63 characters (or \"\" for open)")
+
+try:
+    import esptool
+    from esp_idf_nvs_partition_gen import nvs_partition_gen  # noqa: F401
+except ImportError:
+    sys.exit("error: needs ESP-IDF installed, or:  pip install esptool esp-idf-nvs-partition-gen")
+
+if not os.path.exists(a.port):
+    sys.exit(f"error: {a.port} not found. Connect the board's UART port, or pass --port.")
+
+with tempfile.TemporaryDirectory() as d:
+    csvf, binf = os.path.join(d, "nvs.csv"), os.path.join(d, "nvs.bin")
+    with open(csvf, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["key", "type", "encoding", "value"])
+        w.writerow(["pscfg", "namespace", "", ""])
+        if not a.clear:
+            w.writerow(["ssid", "data", "string", a.ssid])
+            w.writerow(["pass", "data", "string", a.password])
+    r = subprocess.run([sys.executable, "-m", "esp_idf_nvs_partition_gen", "generate",
+                        csvf, binf, hex(NVS_SIZE)], capture_output=True, text=True)
+    if r.returncode: sys.exit("error: NVS image generation failed:\n" + r.stdout + r.stderr)
+
+    print(f"Writing Wi-Fi settings to {a.port} ...")
+    r = subprocess.run([sys.executable, "-m", "esptool", "--chip", "esp32s3", "--port", a.port,
+                        "--baud", "460800", "write_flash", hex(NVS_OFFSET), binf],
+                       capture_output=True, text=True)
+    if r.returncode:
+        sys.exit("error: flashing failed (port busy? close any serial monitor):\n" + r.stdout[-800:] + r.stderr[-800:])
+
+print("Saved:", "built-in network restored" if a.clear else f'SSID "{a.ssid}"')
+if a.no_wait: sys.exit(0)
+
+# Board was reset by esptool; watch its log for the result.
+import serial, re
+print("Rebooted. Waiting for it to join Wi-Fi (up to 30 s) ...")
+s = serial.Serial(a.port, 115200, timeout=0.3)
+end, buf = time.time() + 30, ""
+while time.time() < end:
+    buf += s.read(4096).decode(errors="replace")
+    m = re.search(r"IP (\d+\.\d+\.\d+\.\d+)", buf)
+    if m:
+        print(f"OK: connected. http://{m.group(1)}/   socket://{m.group(1)}:9100   (also printserver.local)")
+        sys.exit(0)
+reasons = re.findall(r"wifi disconnected \(reason (\d+)\)", buf)
+hint = {"201": "network not found (check SSID spelling, case, and that it is 2.4 GHz)",
+        "15": "wrong password", "204": "wrong password", "2": "auth expired / wrong password",
+        "205": "connection failed (AP refused it)"}
+if reasons:
+    # Retries mix codes (wrong password shows 15 then a generic 205): report the most telling one.
+    pick = next((r for r in ("15", "204", "2", "201") if r in reasons), reasons[-1])
+    sys.exit(f"FAILED to connect: reason {pick} - {hint.get(pick, 'see ESP-IDF wifi reason codes')}. "
+             "Settings are saved; run update-wifi again to fix them.")
+sys.exit("No IP yet. Settings are saved; check the log with:  idf.py -p " + a.port + " monitor")
+PYEOF

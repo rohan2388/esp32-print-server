@@ -1,0 +1,20 @@
+menu "Print server"
+config PS_WIFI_SSID
+    string "WiFi SSID"
+    default ""
+config PS_WIFI_PASSWORD
+    string "WiFi password"
+    default ""
+config PS_HOSTNAME
+    string "mDNS hostname"
+    default "printserver"
+config PS_BUFFER_KB
+    int "Job buffer size in PSRAM (KB)"
+    default 512
+config PS_FAKE_1284_ID
+    string "TEST ONLY: announce this IEEE 1284 ID when no printer is attached"
+    default ""
+    help
+        Lets you test the mDNS printer announcement without a printer.
+        Leave empty in normal builds.
+endmenu

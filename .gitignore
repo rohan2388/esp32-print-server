@@ -1,0 +1,7 @@
+sdkconfig.defaults.local
+sdkconfig
+build/
+managed_components/
+*.bin
+__pycache__/
+.vscode/

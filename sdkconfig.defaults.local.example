@@ -1,0 +1,4 @@
+# Copy to sdkconfig.defaults.local (git-ignored) and fill in.
+# These are the Wi-Fi details built into the firmware; ./update-wifi can change them later without a rebuild.
+CONFIG_PS_WIFI_SSID="YourSSID"
+CONFIG_PS_WIFI_PASSWORD="YourPassword"
