@@ -1,0 +1,16 @@
+Designator,Qty,Value,Package,Manufacturer,MPN,LCSC,Notes
+U1,1,USB-UART bridge (internal clock),SOIC-16,WCH,CH340C,C84681,Runs at 3.3 V so TX/RX are 3.3 V logic
+U2,1,3.3V 200mA LDO,SOT-23,Torex,XC6206P332MR,C5446,Powers the CH340C only
+U3,1,USB ESD protection,SOT-23-6,STMicroelectronics,USBLC6-2SC6,C7519,
+Q1 Q2,2,NPN transistor,SOT-23,onsemi,MMBT3904,C20526,esptool auto-reset (EN / IO0)
+J1,1,USB-C 16P receptacle (USB 2.0),SMD+THT,GCT,USB4105-GF-A,VERIFY,
+P1,6,Pogo receptacle + pin (2x3 at 2.54 mm),R75-1C + P75-E2,Generic,R75-1C / P75-E2,-,Hand-fit after assembly; not in pick-and-place
+F1,1,PPTC fuse 500mA hold,1206,Littelfuse,1206L050YR,C70069,5 V to the board under test
+D1,1,Green LED,0603,Hubei KENTO,KT-0603G,C12624,Target power on
+R1 R2,2,5.1k 1%,0402,UNI-ROYAL,0402WGF5101TCE,C25905,CC pull-downs
+R3 R4,2,10k 1%,0402,UNI-ROYAL,0402WGF1002TCE,C25744,Transistor base resistors
+R5,1,2.2k 1%,0402,UNI-ROYAL,0402WGF2201TCE,C25879,LED resistor
+C1 C5,2,100nF 16V X7R,0402,Samsung,CL05B104KO5NNNC,C1525,CH340C VCC / V3
+C2 C3,2,1uF 16V X7R,0402,Samsung,CL05B105KO5NNNC,C52923,LDO in/out
+C4,1,10uF 25V X5R,0805,Samsung,CL21A106KAYNNNE,C15850,VBUS bulk
+H1-H4,4,M3 standoff/post,-,-,-,-,Alignment posts; height to match pogo stroke (see README)

@@ -1,0 +1,29 @@
+2026-12-17 15:29:14.160 INFO   Freerouting CLI v2.6.0 (build-date: 2026-11-25)
+2026-12-17 15:29:14.161 INFO   Hardware: 12 CPU cores, 19086 MB RAM
+2026-12-17 15:29:14.162 WARN   The '-mp' command-line flag is deprecated and will be removed in a future release; use '--router.autorouter.max_passes' instead.
+2026-12-17 15:29:14.418 INFO   [4D34A0\D4DE0C] Loading board file 'printlink-s2.dsn'...
+2026-12-17 15:29:14.455 INFO   Auto-detected differential pair: MCU (MCU_D+, MCU_D-)
+2026-12-17 15:29:14.455 INFO   Auto-detected differential pair: USB (USB_D+, USB_D-)
+2026-12-17 15:29:14.455 INFO   [4D34A0\D4DE0C] Job '4D34A0\D4DE0C' started at 2026-12-17T09:59:14.455405847Z.
+2026-12-17 15:29:14.470 INFO   [4D34A0\D4DE0C] Pipeline thread limits: autorouter pass is single-threaded, optimizer.max_threads=11.
+2026-12-17 15:29:14.471 INFO   [4D34A0\D4DE0C] Fanout stage started on board '9e20e0dec26d15eba40e6c7b1304630c' with 94 of 130 SMD pins needing fanout (0 already connected, 36 netless, 0 ignored).
+2026-12-17 15:29:14.471 INFO   BGA detector: evaluated 23 SMD component(s); none met the BGA area-array threshold (minPins=9).
+2026-12-17 15:29:14.471 INFO   [4D34A0\D4DE0C] BGA detector: evaluated 23 SMD component(s); none met the BGA area-array threshold (minPins=9).
+2026-12-17 15:29:14.696 INFO   [4D34A0\D4DE0C] Fanout pass #1 on board 'd55b43d966d43919e81b9c77b376732a' completed in 0.22 seconds with 91 SMD pins fanouted, 1 not routed, 0 insert errors, +27 extra vias (0 SMD pins still to check in pass, ripup costs=100).
+2026-12-17 15:29:14.716 INFO   [4D34A0\D4DE0C] Fanout pass #2 on board '2d1ccabaa953bfe6c42f8ac63b571ce2' completed in 0.02 seconds with 4 SMD pins fanouted, 0 not routed, 0 insert errors, +4 extra vias (0 SMD pins still to check in pass, ripup costs=200).
+2026-12-17 15:29:14.725 INFO   [4D34A0\D4DE0C] Fanout pass #3 on board '2d1ccabaa953bfe6c42f8ac63b571ce2' completed in 0.01 seconds with 0 SMD pins fanouted, 0 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=300).
+2026-12-17 15:29:14.726 INFO   [4D34A0\D4DE0C] Fanout stage completed: started with 94 total SMD pins, completed in 0.25 seconds, escaped pins: 94/94 (100.0%), using 0.26 total CPU seconds, 0.24 GB total allocated, and 46.4 MB peak heap usage.
+2026-12-17 15:29:14.732 INFO   [4D34A0\D4DE0C] Auto-routing stage started on board '2d1ccabaa953bfe6c42f8ac63b571ce2' with baseline score 610.49 for 26 unrouted items.
+2026-12-17 15:29:15.001 INFO   [4D34A0\D4DE0C] Auto-routing pass #1 on board '2d1ccabaa953bfe6c42f8ac63b571ce2' was completed in 0.26 seconds with score 985.02 (1 unrouted and 0 violations).
+2026-12-17 15:29:15.037 INFO   [4D34A0\D4DE0C] Auto-routing pass #2 on board 'd61479fc7172497d865fb628710219ff' was completed in 0.03 seconds with score 1000.00 (0 unrouted and 0 violations).
+2026-12-17 15:29:15.049 INFO   [4D34A0\D4DE0C] Auto-routing pass #3 on board 'e142ea40d5b82b7613aec9f3e21cb9e4' was completed in 0.00 seconds with score 1000.00 (0 unrouted and 0 violations).
+2026-12-17 15:29:15.066 INFO   [4D34A0\D4DE0C] Auto-routing stage completed: started with 89 unrouted nets, completed in 0.59 seconds, final score: 1000.00 (0 unrouted and 0 violations), using 0.00 total CPU seconds, 0.00 GB total allocated, and 0.0 MB peak heap usage.
+2026-12-17 15:29:15.078 INFO   [4D34A0\D4DE0C] Optimization stage started on board '3ce3eab134188df2281de16a264eb850'. Baseline router score: 1000.00, optimizer score: 581.99, incomplete connections: 0, clearance violations: 0.
+2026-12-17 15:29:16.105 INFO   [4D34A0\D4DE0C] Optimizer pass #1 on board 'eed88ef80a30f8f95f202ece8c31f233' was completed in 1.01 seconds with the score of 592.38 (0 unrouted and 0 violations).
+2026-12-17 15:29:16.114 INFO   [4D34A0\D4DE0C] Optimizer pass #1: optimizer score 581.99 -> 592.38 (IMPROVED, 1.7865%), router score: 1000.00, incomplete connections: 0, clearance violations: 0.
+2026-12-17 15:29:16.114 INFO   [4D34A0\D4DE0C] Stopping optimizer because the improvement in this pass (1.7865%) is below the threshold (2.50%).
+2026-12-17 15:29:16.146 INFO   [4D34A0\D4DE0C] Step slide: 2 of 34 tried moves kept in 2 passes, trace length 606.80 -> 606.48 mm, bends 104 -> 100, vias 18 -> 18, incomplete connections 0 -> 0, clearance violations 0 -> 0, in 0.03 seconds using 0.03 CPU seconds.
+2026-12-17 15:29:16.154 INFO   [4D34A0\D4DE0C] Optimization stage completed:. Baseline router score: 1000.00, baseline optimizer score: 581.99, final router score: 1000.00, final optimizer score: 600.17, completed in 1.07 seconds, using 4.25 total CPU seconds, 3.11 GB total allocated, and 107.0 MB peak heap usage.
+2026-12-17 15:29:16.155 INFO   [4D34A0\D4DE0C] Job '4D34A0\D4DE0C' finished with state: COMPLETED (elapsed: 1.70 seconds, finished at UTC: 2026-12-17T09:59:16.155625382Z).
+2026-12-17 15:29:16.203 INFO   Saving output file '/home/rohan/projects/esp32-print-server/pcb-design/kicad/printlink-s2.ses' (SES)...
+2026-12-17 15:29:16.203 INFO   Successfully saved output file '/home/rohan/projects/esp32-print-server/pcb-design/kicad/printlink-s2.ses' (24212 bytes).
