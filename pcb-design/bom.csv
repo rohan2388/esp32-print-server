@@ -1,0 +1,20 @@
+Designator,Qty,Value,Package,Manufacturer,MPN,LCSC,Notes
+U1,1,ESP32-S2-WROOM (4MB flash),Module 18x31mm,Espressif,ESP32-S2-WROOM-N4,C701342,EOL - check stock; replacement ESP32-S2-SOLO-2 has a different footprint
+U2,1,3.3V 1A LDO,SOT-223,Advanced Monolithic Systems,AMS1117-3.3,C6186,
+U3,1,USB ESD protection,SOT-23-6,STMicroelectronics,USBLC6-2SC6,C7519,On J1 D+/D-
+J1,1,USB-A receptacle horizontal THT,THT,Wurth Elektronik,61400416021,C2919346,Host port to printer
+J2,1,USB-C 6P power-only receptacle,SMD,GCT,USB4125-GF-A,C3020560,Alt: SHOU HAN TYPE-C 6P (C456012) - check footprint matches
+J3,1,1x4 pin header 2.54mm,THT,Generic,PZ254V-11-04P,C492403,UART flashing: GND TX RX 3V3
+SW1 SW2,2,Tactile switch 5.1x5.1mm,SMD,XKB Connectivity,TS-1187A-B-A-B,C318884,BOOT (IO0) and RESET (EN)
+F1,1,PPTC fuse 500mA hold,1206,Littelfuse,1206L050YR,C70069,In J1 VBUS
+C1,1,1uF 16V X7R,0402,Samsung,CL05B105KO5NNNC,C52923,EN RC delay
+C2 C5,2,100nF 16V X7R,0402,Samsung,CL05B104KO5NNNC,C1525,Decoupling
+C3 C7,2,10uF 25V X5R,0805,Samsung,CL21A106KAYNNNE,C15850,LDO input and module 3V3 bulk
+C4,1,22uF 10V X5R,0805,Samsung,CL21A226MAQNNNE,C45783,LDO output
+C6,1,47uF 10V X5R,0805,Samsung,CL21A476MQYNNNE,C16780,USB-A VBUS bulk
+R1 R2,2,5.1k 1%,0402,UNI-ROYAL,0402WGF5101TCE,C25905,CC1/CC2 pull-down (needed for 5V from C chargers)
+R3 R4,2,22R 1%,0402,UNI-ROYAL,0402WGF220JTCE,C25092,D-/D+ series
+R5,1,10k 1%,0402,UNI-ROYAL,0402WGF1002TCE,C25744,EN pull-up
+R6,1,1k 1%,0402,UNI-ROYAL,0402WGF1001TCE,C11702,LED resistor
+D1,1,Green LED,0603,Hubei KENTO,KT-0603G,C12624,Status on IO15
+H1-H4,4,M3 mounting hole,3.2mm NPTH,-,-,-,
