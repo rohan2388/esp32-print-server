@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Printlink programmer: USB-C -> CH340C USB-UART with esptool auto-reset, pogo pins.
 
-Same outline and M3 holes as the main board. Put M3 posts through the four holes, lay the
-main board on them component side up: its bottom programming pads land on the six pogo
-pins. The programmer powers the board (5 V through a fuse) and drives EN/IO0 so
+Same outline and M3 holes as the main board. Four M3 x 4 mm standoffs hold the main board above it,
+component side up: its bottom programming pads press on the six 5 mm SMD pogo pins. The programmer powers the board (5 V through a fuse) and drives EN/IO0 so
 `idf.py flash` enters the bootloader by itself.
 """
 import os
@@ -21,13 +20,13 @@ b.netclass("USB", 0.3, 0.2, ["UD*", "USB_D*"])
 POGO_NET = {"VBUS_IN": "+5V_TGT", "GND": "GND", "TXD0": "TGT_TX", "RXD0": "TGT_RX",
             "EN": "EN", "IO0": "IO0"}
 
-# ------------------------------------------------------------------ J1 USB-C 16P (data), GCT USB4105, edge line at +3.675
-place("Connector_USB", "USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal", "J1", "USB4105-GF-A",
-      31.0, H - 3.675,
-      pads={"A1": "GND", "B1": "GND", "A12": "GND", "B12": "GND",
-            "A4": "VBUS", "B4": "VBUS", "A9": "VBUS", "B9": "VBUS",
-            "A5": "CC1", "B5": "CC2", "A6": "USB_D+", "B6": "USB_D+", "A7": "USB_D-", "B7": "USB_D-",
-            "S1": "GND"})
+# ------------------------------------------------------------------ J1 USB-C 16P (data), TYPE-C 16PIN 2MD(073), LCSC C2765186
+# LCSC land pattern: opening toward local +y, front at y +4.9. Paired pads (A1B12 ...) are one pad each.
+j1 = place("printlink", "USB_C_16P_C2765186", "J1", "TYPE-C 16P", 31.0, H - 4.9,
+           pads={"A1B12": "GND", "B1A12": "GND", "A4B9": "VBUS", "B4A9": "VBUS",
+                 "A5": "CC1", "B5": "CC2", "A6": "USB_D+", "B6": "USB_D+", "A7": "USB_D-", "B7": "USB_D-",
+                 "13": "GND", "14": "GND"})
+b.model(j1, "USB_C_16P_C2765186.step")
 place("Resistor_SMD", "R_0402_1005Metric", "R1", "5.1k", 27.0, 41.5, 90, {"1": "CC1", "2": "GND"})
 place("Resistor_SMD", "R_0402_1005Metric", "R2", "5.1k", 35.0, 41.5, 90, {"1": "CC2", "2": "GND"})
 # USBLC6-2SC6: 1 IO1, 2 GND, 3 IO2, 4 IO2, 5 VBUS, 6 IO1
@@ -58,23 +57,23 @@ place("Fuse", "Fuse_1206_3216Metric", "F1", "500mA PPTC", 20.0, 38.0, 90, {"1": 
 place("LED_SMD", "LED_0603_1608Metric", "D1", "Green", 33.0, 10.5, 0, {"1": "GND", "2": "LED_A"})
 place("Resistor_SMD", "R_0402_1005Metric", "R5", "2.2k", 33.0, 13.0, 0, {"1": "LED_A", "2": "+5V_TGT"})
 
-# ------------------------------------------------------------------ pogo pins, R75-1C receptacles + P75 pins (1.7 mm holes)
-pg = b.custom("P1", "Pogo 2x3", "Pogo_R75_2x3_P2.54", *prog_pad_xy(0))
+# ------------------------------------------------------------------ pogo pins: 6 x SMD BWCD-L5.0W2.0H2.5 (LCSC C2826549), 5 mm tall
+# Soldered by the assembler on the top side, pointing up at the main board's bottom pads.
 for i, (netname, label) in enumerate(PROG_PADS):
     x, y = prog_pad_xy(i)
-    b.add_pad(pg, str(i + 1), x, y, 2.2, 1.7, pcbnew.PAD_SHAPE_RECT if i == 0 else pcbnew.PAD_SHAPE_CIRCLE)
-    b.silk(label, x + (-2.5 if i % 2 == 0 else 2.6), y, 0.7)
+    pp = place("printlink", "Pogo_SMD_BWCD-L5.0W2.0H2.5", f"P{i + 1}", "Pogo 5mm", x, y,
+               pads={"1": POGO_NET[netname]})
+    b.model(pp, "Pogo_SMD_BWCD-L5.0W2.0H2.5.step")
+    pp.Reference().SetVisible(False)
+    b.silk(label, x + (-2.6 if i % 2 == 0 else 2.7), y, 0.7)
 x0, y0 = prog_pad_xy(0); x1, y1 = prog_pad_xy(5)
-b.box(pg, x0 - 1.4, y0 - 1.4, x1 + 1.4, y1 + 1.4, pcbnew.F_CrtYd, 0.05)
-b.box(pg, x0 - 1.5, y0 - 1.5, x1 + 1.5, y1 + 1.5, pcbnew.F_SilkS, 0.12)
-pg.Value().SetVisible(False); pg.Reference().SetPosition(b.P((x0 + x1) / 2, y0 - 2.2))
-b.connect(pg, {str(i + 1): POGO_NET[n] for i, (n, _) in enumerate(PROG_PADS)})
+b.silk("POGO", (x0 + x1) / 2, y0 - 2.3, 0.7)
 
 # ------------------------------------------------------------------ holes, fiducials, marking
 b.mounting_holes()
 b.fiducials([(2.2, 14.0), (38.0, 27.0), (22.0, 50.5)])
-b.silk("PRINTLINK PROGRAMMER v1", 20.0, 3.0, 1.0)
-b.silk("M3 posts in all 4 holes", 20.0, 5.0, 0.7)
+b.silk("PRINTLINK PROGRAMMER v2", 20.0, 3.0, 1.0)
+b.silk("4x M3 x 4mm standoffs", 20.0, 5.0, 0.7)
 b.silk("board on top, parts up", 20.0, 6.4, 0.7)
 b.silk("USB", 31.0, 50.5, 0.8)
 

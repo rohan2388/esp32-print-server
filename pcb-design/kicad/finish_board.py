@@ -22,7 +22,7 @@ gnd = b.FindNet("GND")
 for fp in b.GetFootprints():
     for pad in fp.Pads():
         if pad.GetNetname() == "GND" and (pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH
-                                          or fp.GetReference().startswith("J")):
+                                          or fp.GetReference().startswith(("J", "U"))):
             pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
 for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
     z = pcbnew.ZONE(b)

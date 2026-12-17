@@ -10,6 +10,7 @@ import pcbnew
 from pcbnew import VECTOR2I, FromMM
 
 LIB = "/usr/share/kicad/footprints"
+LOCAL_LIB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "footprints")  # printlink.pretty
 OX, OY = 100.0, 100.0           # board origin on the KiCad page
 W, H = 40.0, 52.0               # both boards
 
@@ -71,7 +72,8 @@ class Pcb:
         ref.SetPosition(VECTOR2I(bb.GetCenter().x, bb.GetTop() - FromMM(0.5)))
 
     def place(self, lib, name, ref, value, x, y, rot=0, pads=None, ref_xy=None):
-        fp = pcbnew.FootprintLoad(os.path.join(LIB, lib + ".pretty"), name)
+        base = LOCAL_LIB if lib == "printlink" else LIB
+        fp = pcbnew.FootprintLoad(os.path.join(base, lib + ".pretty"), name)
         if fp is None:
             sys.exit(f"footprint not found: {lib}:{name}")
         fp.SetReference(ref)
@@ -127,6 +129,16 @@ class Pcb:
         fp.Add(p)
         p.SetPosition(self.P(x, y))
         return p
+
+    @staticmethod
+    def model(fp, filename, offset=(0, 0, 0), rot=(0, 0, 0)):
+        """Replace the footprint's 3D model with one from pcb-design/kicad/3dmodels."""
+        fp.Models().clear()
+        m = pcbnew.FP_3DMODEL()
+        m.m_Filename = "${KIPRJMOD}/3dmodels/" + filename
+        m.m_Offset = pcbnew.VECTOR3D(*offset)
+        m.m_Rotation = pcbnew.VECTOR3D(*rot)
+        fp.Models().push_back(m)
 
     def box(self, fp, x0, y0, x1, y1, layer, width):
         for a, b in [((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))]:

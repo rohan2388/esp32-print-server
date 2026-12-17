@@ -29,6 +29,9 @@ build() {   # $1 board name, $2 placement script
   for side in top bottom; do
     kicad-cli pcb render --side $side --quality high -w 1000 -h 1200 -o "$fab/$n-$side.png" "$n.kicad_pcb" >/dev/null
   done
+  kicad-cli pcb export step --drill-origin --subst-models --force -o "$fab/$n.step" "$n.kicad_pcb" >/dev/null
+  kicad-cli pcb export glb --drill-origin --subst-models --force --include-tracks --include-pads \
+    --include-soldermask --include-silkscreen -o "$fab/$n.glb" "$n.kicad_pcb" >/dev/null
   (cd "$fab/gerbers" && zip -q -r "../$n-gerbers.zip" .)
   rm -f "$n.dsn" "$n.ses"
 }
@@ -36,4 +39,16 @@ build() {   # $1 board name, $2 placement script
 want=${1:-all}
 [[ $want == all || $want == printlink-s2 ]] && build printlink-s2 printlink.py
 [[ $want == all || $want == printlink-programmer ]] && build printlink-programmer programmer.py
+# 3D: perspective renders of each board and the stacked jig, jig STEP.
+# Needs a Python with cadquery (brings OCP + VTK): CADQUERY_PY=/path/to/python ./make.sh
+if [[ -n ${CADQUERY_PY:-} ]]; then
+  for n in printlink-s2 printlink-programmer; do
+    [[ -f ../fab/$n/$n.glb ]] && "$CADQUERY_PY" render_glb.py board "../fab/$n/$n.glb" "../fab/$n/$n-3d.png" -30 35
+  done
+  if [[ $want == all ]]; then
+    "$CADQUERY_PY" assemble_jig.py
+    "$CADQUERY_PY" render_glb.py jig ../fab/printlink-programmer/printlink-programmer.glb \
+      ../fab/printlink-s2/printlink-s2.glb ../fab/printlink-jig.png -35 22
+  fi
+fi
 echo done
